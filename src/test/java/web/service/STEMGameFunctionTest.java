@@ -1,6 +1,7 @@
 package web.service;
 
-import org.junit.After;
+import org.junit.After; 
+import java.time.Duration;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -9,281 +10,547 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
-
 public class STEMGameFunctionTest {
 
-	WebDriver driver;
+    WebDriver driver;
+    private final String BASE_URL = "http://localhost:8080";
 
-	private void sleep(long sec) {
-		try {
-			Thread.sleep(sec * 1000);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
-	}
+    @Before
+    public void setUp() {
+        driver = new ChromeDriver();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+    }
 
-	@Before
-	public void setup() {
-		
-		driver = new ChromeDriver();
-		driver.navigate().to("http://localhost:8080/login");
-		sleep(1);
-	}
+    @After
+    public void tearDown() {
+        if (driver != null) {
+            driver.manage().deleteAllCookies();
+            driver.quit();
+        }
+    }
 
-	@After
-	public void tearDown() {
-		if (driver != null) {
-			driver.close();
-		}
-	}
+    private void login() {
+        driver.navigate().to(BASE_URL + "/login");
 
-	private void login() {
-		driver.findElement(By.id("username")).sendKeys("ahsan");
-		driver.findElement(By.id("passwd")).sendKeys("ahsan_pass");
-		driver.findElement(By.id("dob")).sendKeys("2000-01-01");
-		driver.findElement(By.cssSelector("input[type='submit']")).click();
-		sleep(1);
-	}
+        driver.findElement(By.id("username")).clear();
+        driver.findElement(By.id("username")).sendKeys("ahsan");
 
-	private void answerQuestion(String number1, String number2, String result) {
-		driver.findElement(By.id("number1")).sendKeys(number1);
-		driver.findElement(By.id("number2")).sendKeys(number2);
-		driver.findElement(By.id("result")).sendKeys(result);
-		driver.findElement(By.cssSelector("input[type='submit']")).click();
-		sleep(1);
-	}
+        driver.findElement(By.id("passwd")).clear();
+        driver.findElement(By.id("passwd")).sendKeys("ahsan_pass");
 
-	private void goToQ2() {
-		login();
-		answerQuestion("2", "3", "5");
-	}
+        driver.findElement(By.id("dob")).clear();
+        driver.findElement(By.id("dob")).sendKeys("2000-01-01");
 
-	private void goToQ3() {
-		goToQ2();
-		answerQuestion("10", "5", "5");
-	}
+        driver.findElement(By.cssSelector("input[type='submit']")).click();
+    }
 
-	@Test
-	public void testLoginSuccess() {
-		login();
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q1"));
-	}
+    private void answerMathQuestion(String number1, String number2, String result) {
+        driver.findElement(By.id("number1")).clear();
+        driver.findElement(By.id("number1")).sendKeys(number1);
 
-	@Test
-	public void testLoginFailure() {
-		driver.findElement(By.id("username")).sendKeys("wrong");
-		driver.findElement(By.id("passwd")).sendKeys("wrong");
-		driver.findElement(By.id("dob")).sendKeys("2000-01-01");
-		driver.findElement(By.cssSelector("input[type='submit']")).click();
+        driver.findElement(By.id("number2")).clear();
+        driver.findElement(By.id("number2")).sendKeys(number2);
 
-		sleep(1);
+        driver.findElement(By.id("result")).clear();
+        driver.findElement(By.id("result")).sendKeys(result);
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/login"));
-		Assert.assertTrue(driver.getPageSource().contains("Incorrect credentials"));
-	}
+        driver.findElement(By.cssSelector("input[type='submit']")).click();
+    }
 
-	@Test
-	public void testLoginEmptyFields() {
-		driver.findElement(By.cssSelector("input[type='submit']")).click();
+    private void answerDateQuestion(String date, String result) {
+        driver.findElement(By.id("date")).clear();
+        driver.findElement(By.id("date")).sendKeys(date);
 
-		sleep(1);
+        driver.findElement(By.id("result")).clear();
+        driver.findElement(By.id("result")).sendKeys(result);
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/login"));
-	}
+        driver.findElement(By.cssSelector("input[type='submit']")).click();
+    }
 
-	@Test
-	public void testLoginOnlyUsername() {
-		driver.findElement(By.id("username")).sendKeys("ahsan");
-		driver.findElement(By.cssSelector("input[type='submit']")).click();
+    private void answerScienceQuestion(String mass, String acceleration, String result) {
+        driver.findElement(By.id("mass")).clear();
+        driver.findElement(By.id("mass")).sendKeys(mass);
 
-		sleep(1);
+        driver.findElement(By.id("acceleration")).clear();
+        driver.findElement(By.id("acceleration")).sendKeys(acceleration);
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/login"));
-	}
+        driver.findElement(By.id("result")).clear();
+        driver.findElement(By.id("result")).sendKeys(result);
 
-	@Test
-	public void testLoginOnlyPassword() {
-		driver.findElement(By.id("passwd")).sendKeys("ahsan_pass");
-		driver.findElement(By.cssSelector("input[type='submit']")).click();
+        driver.findElement(By.cssSelector("input[type='submit']")).click();
+    }
 
-		sleep(1);
+    private void completeMathQuestions() {
+        answerMathQuestion("10", "5", "15");
+        answerMathQuestion("10", "5", "5");
+        answerMathQuestion("10", "5", "50");
+    }
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/login"));
-	}
+    private void completeDateQuestions() {
+        answerDateQuestion("05152026", "2026-05-29");
+        answerDateQuestion("12312026", "2025-12-31");
+    }
 
-	@Test
-	public void testQ1CorrectAnswer() {
-		login();
-		answerQuestion("2", "3", "5");
+    private void reachDate1() {
+        login();
+        completeMathQuestions();
+    }
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
-	}
+    private void reachScience() {
+        login();
+        completeMathQuestions();
+        completeDateQuestions();
+    }
 
-	@Test
-	public void testQ1WrongAnswer() {
-		login();
-		answerQuestion("2", "3", "10");
+    // 1
+    @Test
+    public void testFullGameCompletionAllCorrect() {
+        reachScience();
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q1"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+        answerScienceQuestion("10", "5", "50");
 
-	@Test
-	public void testQ1EmptyInput() {
-		login();
-		answerQuestion("", "", "");
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+        Assert.assertTrue(driver.getPageSource().contains("Final Score: 6 / 6"));
+        Assert.assertTrue(driver.getPageSource().contains("Performance: Excellent"));
+    }
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q1"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+    // 2
+    @Test
+    public void testInvalidLoginStaysOnLoginPage() {
+        driver.navigate().to(BASE_URL + "/login");
 
-	@Test
-	public void testQ1InvalidTextInput() {
-		login();
-		answerQuestion("abc", "xyz", "5");
+        driver.findElement(By.id("username")).sendKeys("wrong");
+        driver.findElement(By.id("passwd")).sendKeys("wrong");
+        driver.findElement(By.id("dob")).sendKeys("2000-01-01");
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q1"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+        driver.findElement(By.cssSelector("input[type='submit']")).click();
 
-	@Test
-	public void testQ1DecimalNumbers() {
-		login();
-		answerQuestion("2.5", "3.5", "6");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/login"));
+        Assert.assertTrue(driver.getPageSource().contains("Incorrect credentials"));
+    }
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
-	}
+    // 3
+    @Test
+    public void testEmptyLoginRejected() {
+        driver.navigate().to(BASE_URL + "/login");
 
-	@Test
-	public void testQ2CorrectAnswer() {
-		goToQ2();
-		answerQuestion("10", "5", "5");
+        driver.findElement(By.id("username")).sendKeys("");
+        driver.findElement(By.id("passwd")).sendKeys("");
+        driver.findElement(By.id("dob")).sendKeys("");
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
-	}
+        driver.findElement(By.cssSelector("input[type='submit']")).click();
 
-	@Test
-	public void testQ2WrongAnswer() {
-		goToQ2();
-		answerQuestion("10", "5", "20");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/login"));
+    }
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+    // 4
+    @Test
+    public void testQ1CorrectMovesToQ2() {
+        login();
 
-	@Test
-	public void testQ2EmptyInput() {
-		goToQ2();
-		answerQuestion("", "", "");
+        answerMathQuestion("10", "5", "15");
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
+    }
 
-	@Test
-	public void testQ2InvalidTextInput() {
-		goToQ2();
-		answerQuestion("abc", "xyz", "5");
+    // 5
+    @Test
+    public void testQ1WrongThenCorrect() {
+        login();
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+        answerMathQuestion("10", "5", "100");
 
-	@Test
-	public void testQ2NegativeAnswer() {
-		goToQ2();
-		answerQuestion("5", "10", "-5");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q1"));
+        Assert.assertTrue(driver.getPageSource().contains("Attempts remaining"));
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
-	}
+        answerMathQuestion("10", "5", "15");
 
-	@Test
-	public void testQ3CorrectAnswer() {
-		goToQ3();
-		answerQuestion("4", "5", "20");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
+    }
 
-		Assert.assertTrue(driver.getCurrentUrl().equals("http://localhost:8080/"));
-	}
+    // 6
+    @Test
+    public void testQ1ThreeWrongAttemptsMovesToQ2() {
+        login();
 
-	@Test
-	public void testQ3WrongAnswer() {
-		goToQ3();
-		answerQuestion("4", "5", "10");
+        answerMathQuestion("10", "5", "100");
+        answerMathQuestion("10", "5", "100");
+        answerMathQuestion("10", "5", "100");
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
+    }
 
-	@Test
-	public void testQ3EmptyInput() {
-		goToQ3();
-		answerQuestion("", "", "");
+    // 7
+    @Test
+    public void testQ1EmptyInputRejected() {
+        login();
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+        answerMathQuestion("", "", "");
 
-	@Test
-	public void testQ3InvalidTextInput() {
-		goToQ3();
-		answerQuestion("abc", "xyz", "20");
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q1"));
+    }
 
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
-		Assert.assertTrue(driver.getPageSource().contains("Wrong answer"));
-	}
+    // 8
+    @Test
+    public void testQ1BoundaryZeroAddition() {
+        login();
 
-	@Test
-	public void testQ3ZeroMultiplication() {
-		goToQ3();
-		answerQuestion("7", "0", "0");
+        answerMathQuestion("0", "0", "0");
 
-		Assert.assertTrue(driver.getCurrentUrl().equals("http://localhost:8080/"));
-	}
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
+    }
 
-	@Test
-	public void testFullGameFlow() {
-		login();
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q1"));
+    // 9
+    @Test
+    public void testQ1LargeNumberAddition() {
+        login();
 
-		answerQuestion("2", "3", "5");
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
+        answerMathQuestion("1000", "2000", "3000");
 
-		answerQuestion("10", "5", "5");
-		Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q2"));
+    }
 
-		answerQuestion("4", "5", "20");
-		Assert.assertTrue(driver.getCurrentUrl().equals("http://localhost:8080/"));
-	}
+    // 10
+    @Test
+    public void testQ2CorrectMovesToQ3() {
+        login();
 
-	@Test
-	public void testURLRoutingLoginPage() {
-		driver.navigate().to("http://localhost:8080/login");
-		sleep(1);
+        answerMathQuestion("10", "5", "15");
+        answerMathQuestion("10", "5", "5");
 
-		Assert.assertTrue(driver.getPageSource().contains("Login"));
-	}
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
+    }
 
-	@Test
-	public void testURLRoutingQ1Page() {
-		driver.navigate().to("http://localhost:8080/q1");
-		sleep(1);
+    // 11
+    @Test
+    public void testQ2NegativeResultBoundary() {
+        login();
 
-		Assert.assertTrue(driver.getPageSource().contains("Q1"));
-	}
+        answerMathQuestion("10", "5", "15");
+        answerMathQuestion("5", "10", "-5");
 
-	@Test
-	public void testURLRoutingQ2Page() {
-		driver.navigate().to("http://localhost:8080/q2");
-		sleep(1);
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
+    }
 
-		Assert.assertTrue(driver.getPageSource().contains("Q2"));
-	}
+    // 12
+    @Test
+    public void testQ2ThreeWrongAttemptsMovesToQ3() {
+        login();
 
-	@Test
-	public void testURLRoutingQ3Page() {
-		driver.navigate().to("http://localhost:8080/q3");
-		sleep(1);
+        answerMathQuestion("10", "5", "15");
 
-		Assert.assertTrue(driver.getPageSource().contains("Q3"));
-	}
+        answerMathQuestion("10", "5", "100");
+        answerMathQuestion("10", "5", "100");
+        answerMathQuestion("10", "5", "100");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/q3"));
+    }
+
+    // 13
+    @Test
+    public void testQ3CorrectMovesToDate1() {
+        login();
+
+        answerMathQuestion("10", "5", "15");
+        answerMathQuestion("10", "5", "5");
+        answerMathQuestion("10", "5", "50");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date1"));
+    }
+
+    // 14
+    @Test
+    public void testQ3MultiplicationByZeroBoundary() {
+        login();
+
+        answerMathQuestion("10", "5", "15");
+        answerMathQuestion("10", "5", "5");
+        answerMathQuestion("15", "0", "0");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date1"));
+    }
+
+    // 15
+    @Test
+    public void testQ3ThreeWrongAttemptsMovesToDate1() {
+        login();
+
+        answerMathQuestion("10", "5", "15");
+        answerMathQuestion("10", "5", "5");
+
+        answerMathQuestion("10", "5", "100");
+        answerMathQuestion("10", "5", "100");
+        answerMathQuestion("10", "5", "100");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date1"));
+    }
+
+    // 16
+    @Test
+    public void testDate1NormalScenario() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "2026-05-29");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date2"));
+    }
+
+    // 17
+    @Test
+    public void testDate1MonthBoundary() {
+        reachDate1();
+
+        answerDateQuestion("05252026", "2026-06-08");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date2"));
+    }
+
+    // 18
+    @Test
+    public void testDate1LeapYearBoundary() {
+        reachDate1();
+
+        answerDateQuestion("02152024", "2024-02-29");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date2"));
+    }
+
+    // 19
+    @Test
+    public void testDate1EndOfYearBoundary() {
+        reachDate1();
+
+        answerDateQuestion("12252026", "2027-01-08");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date2"));
+    }
+
+    // 20
+    @Test
+    public void testDate1WrongAnswerShowsFeedback() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "2026-05-20");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date1"));
+        Assert.assertTrue(driver.getPageSource().contains("Incorrect answer"));
+    }
+
+    // 21
+    @Test
+    public void testDate1ThreeWrongAttemptsMovesToDate2() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "wrong");
+        answerDateQuestion("05152026", "wrong");
+        answerDateQuestion("05152026", "wrong");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date2"));
+    }
+
+    // 22
+    @Test
+    public void testDate2NormalScenario() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "2026-05-29");
+        answerDateQuestion("12312026", "2025-12-31");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/science"));
+    }
+
+    // 23
+    @Test
+    public void testDate2YearBoundary() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "2026-05-29");
+        answerDateQuestion("01012026", "2025-01-01");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/science"));
+    }
+
+    // 24
+    @Test
+    public void testDate2LeapYearBoundary() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "2026-05-29");
+        answerDateQuestion("02292024", "2023-03-01");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/science"));
+    }
+
+    // 25
+    @Test
+    public void testDate2InvalidFormatRejected() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "2026-05-29");
+        answerDateQuestion("12312026", "31/12/2025");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/date2"));
+        Assert.assertTrue(driver.getPageSource().contains("Incorrect answer"));
+    }
+
+    // 26
+    @Test
+    public void testDate2ThreeWrongAttemptsMovesToScience() {
+        reachDate1();
+
+        answerDateQuestion("05152026", "2026-05-29");
+
+        answerDateQuestion("12312026", "wrong");
+        answerDateQuestion("12312026", "wrong");
+        answerDateQuestion("12312026", "wrong");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/science"));
+    }
+
+    // 27
+    @Test
+    public void testScienceNormalForceCalculation() {
+        reachScience();
+
+        answerScienceQuestion("10", "5", "50");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+    }
+
+    // 28
+    @Test
+    public void testScienceZeroMassBoundary() {
+        reachScience();
+
+        answerScienceQuestion("0", "5", "0");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+    }
+
+    // 29
+    @Test
+    public void testScienceDecimalInput() {
+        reachScience();
+
+        answerScienceQuestion("2.5", "4", "10");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+    }
+
+    // 30
+    @Test
+    public void testScienceLargeNumberCalculation() {
+        reachScience();
+
+        answerScienceQuestion("1000", "20", "20000");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+    }
+
+    // 31
+    @Test
+    public void testScienceNegativeValueRejected() {
+        reachScience();
+
+        answerScienceQuestion("-5", "3", "-15");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/science"));
+        Assert.assertTrue(driver.getPageSource().contains("Incorrect answer"));
+    }
+
+    // 32
+    @Test
+    public void testScienceEmptyFieldsRejected() {
+        reachScience();
+
+        answerScienceQuestion("", "", "");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/science"));
+    }
+
+    // 33
+    @Test
+    public void testScienceWrongThenCorrect() {
+        reachScience();
+
+        answerScienceQuestion("10", "5", "40");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("/science"));
+        Assert.assertTrue(driver.getPageSource().contains("Incorrect answer"));
+
+        answerScienceQuestion("10", "5", "50");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+    }
+
+    // 34
+    @Test
+    public void testScienceThreeWrongAttemptsCompletesGame() {
+        reachScience();
+
+        answerScienceQuestion("10", "5", "wrong");
+        answerScienceQuestion("10", "5", "wrong");
+        answerScienceQuestion("10", "5", "wrong");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+    }
+
+    // 35
+    @Test
+    public void testFinalScoreWithOneFailedQuestion() {
+        login();
+
+        completeMathQuestions();
+
+        answerDateQuestion("05152026", "2026-05-29");
+
+        answerDateQuestion("12312026", "wrong");
+        answerDateQuestion("12312026", "wrong");
+        answerDateQuestion("12312026", "wrong");
+
+        answerScienceQuestion("10", "5", "50");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+        Assert.assertTrue(driver.getPageSource().contains("Final Score: 5 / 6"));
+        Assert.assertTrue(driver.getPageSource().contains("Performance: Good"));
+    }
+
+    // 36
+    @Test
+    public void testFinalScoreWithMultipleFailedQuestions() {
+        login();
+
+        answerMathQuestion("10", "5", "15");
+
+        answerMathQuestion("10", "5", "wrong");
+        answerMathQuestion("10", "5", "wrong");
+        answerMathQuestion("10", "5", "wrong");
+
+        answerMathQuestion("10", "5", "50");
+
+        answerDateQuestion("05152026", "wrong");
+        answerDateQuestion("05152026", "wrong");
+        answerDateQuestion("05152026", "wrong");
+
+        answerDateQuestion("12312026", "2025-12-31");
+
+        answerScienceQuestion("10", "5", "50");
+
+        Assert.assertTrue(driver.getPageSource().contains("STEM Game Completed"));
+        Assert.assertTrue(driver.getPageSource().contains("Final Score: 4 / 6"));
+    }
+
+    // 37
+    @Test
+    public void testSessionResetOnNewLogin() {
+        reachScience();
+
+        answerScienceQuestion("10", "5", "50");
+
+        driver.findElement(By.linkText("Play Again")).click();
+
+        login();
+
+        Assert.assertTrue(driver.getPageSource().contains("Current Score: 0 / 6"));
+    }
 }
